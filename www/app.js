@@ -164,7 +164,15 @@ let pageActuelle = null;
 let attente = {};   // administration : nombre d'éléments à traiter par page
 
 function aller(p) { location.hash = '#/' + p; }
-window.addEventListener('hashchange', () => { if (moi) afficher(); });
+window.addEventListener('hashchange', () => { basculerMenu(false); if (moi) afficher(); });
+
+// Téléphone : menu latéral ouvert par le bouton ☰ (fermé en touchant à côté, ✕, ou en choisissant une page)
+function basculerMenu(ouvrir) {
+  $('menu').classList.toggle('ouvert', ouvrir);
+  $('voile-menu').classList.toggle('visible', ouvrir);
+  document.body.classList.toggle('menu-ouvert', ouvrir);
+}
+const ROLES = { admin: 'Administration', employe: 'Équipe', cliente: 'Cliente' };
 
 function dessinerMenu() {
   const lien = ([id, ico, nom]) => {
@@ -172,7 +180,10 @@ function dessinerMenu() {
     return `<a href="#/${id}" class="${id === pageActuelle ? 'actif' : ''}"><span class="ico">${ico}</span>${nom}${n}</a>`;
   };
   $('menu-liens').innerHTML = pages().map(lien).join('');
-  $('nav-bas').innerHTML = pages().map(lien).join('');
+  $('menu-moi').innerHTML = `<b>${esc(moi.nom)}</b><span>${ROLES[moi.role]}</span>`;
+  // Pastille sur le bouton ☰ : quelque chose à traiter dans le menu
+  const total = Object.values(attente).reduce((s, n) => s + (n || 0), 0);
+  document.querySelector('.btn-menu').classList.toggle('a-traiter', total > 0);
 }
 
 async function afficher() {
@@ -1605,6 +1616,8 @@ function htmlCartePush() {
 }
 
 // ================= DÉMARRAGE =================
+// iPhone : Safari ignore « user-scalable=no » ; on bloque le zoom en pinçant
+document.addEventListener('gesturestart', e => e.preventDefault());
 $('contacts-auth').innerHTML = htmlContacts();
 if (!estInstallee) $('btn-installer').classList.remove('hidden');
 // Comptes de démonstration : affichés seulement sur l'ordinateur de développement

@@ -1,7 +1,7 @@
 /* Service worker El Ghanja
    - l'application s'ouvre même sans réseau (dernière version visitée) ;
    - notifications envoyées par le serveur (Web Push) : affichées dans la barre du téléphone, même application fermée. */
-const CACHE = 'ghanja-v1';
+const CACHE = 'ghanja-v2';
 const FICHIERS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './img/logo.png', './img/maquillage.jpg', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'

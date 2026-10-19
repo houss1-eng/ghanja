@@ -35,6 +35,8 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 h1, h2, h3 { font-weight: 500; letter-spacing: .4px; margin: 0 0 .4em; color: var(--mauve-fonce); }
 h1 { font-size: 1.9rem; }
@@ -131,7 +133,7 @@ textarea { min-height: 80px; resize: vertical; }
 .cloche { position: relative; background: #fff; border: 1px solid var(--bord); width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 1.15rem; }
 .cloche .pastille { position: absolute; top: -4px; right: -4px; }
 .page { padding: 22px 24px 100px; max-width: 1150px; }
-.nav-bas { display: none; }
+.btn-menu, .fermer-menu, .voile-menu, .menu-moi { display: none; }
 
 /* ================= Cartes ================= */
 .carte { background: var(--carte); border-radius: var(--rayon); padding: 18px; box-shadow: var(--ombre); margin-bottom: 16px; border: 1px solid var(--bord); }
@@ -285,19 +287,28 @@ td { padding: 10px 8px; border-bottom: 1px solid var(--bord); vertical-align: mi
   .auth { grid-template-columns: 1fr; }
   .auth-photo { height: 150px; border-radius: 0 0 50% 50% / 0 0 40% 40%; background-position: center 30%; }
   .auth-droite { padding-top: 10px; }
-  .menu { display: none; }
+  .menu {
+    display: block; position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; width: 280px; max-width: 85vw; height: auto;
+    transform: translateX(-105%); transition: transform .25s ease; box-shadow: 10px 0 40px rgba(60, 40, 46, .25);
+    padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .menu.ouvert { transform: none; }
+  .menu .logo img { width: 120px; }
+  .menu-moi { display: flex; flex-direction: column; background: rgba(255, 255, 255, .6); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
+  .menu-moi span { font-size: .78rem; color: var(--gris); }
+  .fermer-menu { display: grid; place-items: center; position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: var(--mauve-fonce); font-size: 1rem; cursor: pointer; }
+  .voile-menu { display: block; position: fixed; inset: 0; z-index: 35; background: rgba(60, 40, 46, .4); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .voile-menu.visible { opacity: 1; pointer-events: auto; }
+  body.menu-ouvert { overflow: hidden; }
+  .btn-menu { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--bord); background: #fff; color: var(--mauve-fonce); font-size: 1.3rem; cursor: pointer; position: relative; flex-shrink: 0; }
+  .btn-menu.a-traiter::after { content: ''; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--rouge); border: 2px solid #fff; }
+  .entete { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .entete h2 { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  input, select, textarea { font-size: 16px; }
   .entete { padding: 10px 16px; }
   .entete-logo { display: block; }
-  .page { padding: 16px 16px 110px; }
-  .nav-bas {
-    display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid var(--bord);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; box-shadow: 0 -6px 20px rgba(0, 0, 0, .05);
-  }
-  .nav-bas a { flex: 1; min-width: 62px; text-align: center; text-decoration: none; color: var(--gris); font-size: .68rem; padding: 4px 2px; border-radius: 12px; position: relative; }
-  .nav-bas a .ico { display: block; font-size: 1.3rem; }
-  .nav-bas a.actif { color: var(--mauve-fonce); background: var(--poudre); }
-  .nav-bas a .pastille { position: absolute; top: 0; right: 6px; }
-  .panier-flottant { bottom: 84px; right: 16px; }
+  .page { padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .panier-flottant { bottom: calc(20px + env(safe-area-inset-bottom)); right: 16px; }
   .grid2 { grid-template-columns: 1fr; }
   .grille { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
   .item .photo { height: 120px; }

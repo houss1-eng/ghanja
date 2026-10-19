@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- Pas de zoom sur le téléphone (pincer, double toucher, champ de saisie) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#fcd8da">
   <title>El Ghanja – Safa Make-up Artist</title>
   <meta name="mobile-web-app-capable" content="yes">
@@ -72,23 +73,27 @@
 
   <!-- ================= APPLICATION ================= -->
   <div id="app" class="app hidden">
-    <nav class="menu">
+    <!-- Menu : à gauche sur l'ordinateur ; sur le téléphone, s'ouvre par-dessus avec le bouton ☰ -->
+    <nav class="menu" id="menu">
+      <button class="fermer-menu" onclick="basculerMenu(false)" aria-label="Fermer le menu">✕</button>
       <div class="logo">
         <img src="img/logo.png" alt="El Ghanja">
         <div class="signature">Safa Make-up Artist</div>
       </div>
+      <div id="menu-moi" class="menu-moi"></div>
       <div id="menu-liens"></div>
       <a href="#" onclick="deconnexion(); return false" style="margin-top:20px"><span class="ico">🚪</span>Déconnexion</a>
     </nav>
+    <div class="voile-menu" id="voile-menu" onclick="basculerMenu(false)"></div>
     <main class="contenu">
       <header class="entete">
+        <button class="btn-menu" onclick="basculerMenu(true)" aria-label="Ouvrir le menu">☰</button>
         <span class="entete-logo"><img src="img/logo.png" alt="El Ghanja"></span>
         <h2 id="titre-page"></h2>
         <button class="cloche" onclick="aller('notifications')" aria-label="Notifications">🔔<span id="nb-notifs" class="pastille hidden"></span></button>
       </header>
       <div id="page" class="page"></div>
     </main>
-    <nav class="nav-bas" id="nav-bas"></nav>
   </div>
 
   <div id="fenetre"></div>
