@@ -31,6 +31,8 @@
         </div>
 
         <div class="formulaire">
+          <!-- Pourquoi un compte est demandé (ex. : « pour réserver ce soin ») -->
+          <p id="auth-message" class="auth-message hidden"></p>
           <div class="onglets">
             <button id="onglet-login" class="actif" onclick="ongletAuth('login')">Connexion</button>
             <button id="onglet-inscription" onclick="ongletAuth('inscription')">Créer un compte</button>
@@ -64,6 +66,7 @@
           </div>
         </div>
 
+        <button type="button" id="btn-visite" class="btn btn-ghost btn-block hidden" style="margin-top:10px" onclick="continuerVisite()">← Continuer sans compte</button>
         <button type="button" id="btn-installer" class="btn btn-nude btn-block hidden" style="margin-top:14px" onclick="installer()">📲 Installer l'application sur mon téléphone</button>
         <div class="contacts" id="contacts-auth"></div>
         <p class="adresse" id="adresse-auth"></p>
@@ -82,7 +85,7 @@
       </div>
       <div id="menu-moi" class="menu-moi"></div>
       <div id="menu-liens"></div>
-      <a href="#" onclick="deconnexion(); return false" style="margin-top:20px"><span class="ico">🚪</span>Déconnexion</a>
+      <a href="#" id="lien-compte" onclick="moi ? deconnexion() : afficherConnexion(); return false" style="margin-top:20px"><span class="ico">🚪</span>Déconnexion</a>
     </nav>
     <div class="voile-menu" id="voile-menu" onclick="basculerMenu(false)"></div>
     <main class="contenu">

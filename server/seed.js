@@ -12,7 +12,7 @@ const TABLES = `push_abonnements, categories_articles, achats_articles, realisat
 // Réglages par défaut : modifiables dans « Réglages » (administration)
 export const FIDELITE = { seuil: 4, remise: 50 };       // après 4 soins terminés, le 5e est à -50 % (« chtar som »)
 // Robes, tenues, bijoux et accessoires de démonstration :
-// [nom, catégorie, description, taille, prix par jour (null = pas en location), caution, prix de vente (null = pas à vendre), illustration]
+// [nom, catégorie, description, taille, prix par jour (null = pas en location), caution, prix de vente (null = pas à vendre), photo]
 const ARTICLES = [
   ['Robe de mariée princesse', 'Robes de mariée', 'Dentelle, traîne longue', '38', 400, 1000, null, 'robe-mariee-princesse'],
   ['Robe de mariée sirène', 'Robes de mariée', 'Satin et perles', '36', 350, 1000, 2800, 'robe-mariee-sirene'],
@@ -120,19 +120,24 @@ export async function initialiser({ reset = false } = {}) {
   return true;
 }
 
-// Illustrations des soins (dossier photos-demo/, dessinées par photos-demo/dessiner.mjs).
-// Seulement pour les soins qui n'ont pas encore de photo : celles de Zahra ne sont jamais remplacées.
+// Photos de démonstration (dossier photos-demo/, photos Unsplash : voir photos-demo/CREDITS.md).
+// Seulement pour les soins, articles et produits qui n'ont pas encore de photo : celles de Zahra ne sont jamais remplacées.
 const PHOTOS_SOINS = {
   'Brushing': 'brushing', 'Chignon & coiffure soirée': 'chignon', 'Maquillage fiançailles / outia': 'maquillage-outia',
   'Maquillage jour': 'maquillage-jour', 'Maquillage mariée': 'maquillage-mariee', 'Maquillage soirée': 'maquillage-soiree',
   'Pose de faux cils': 'faux-cils', 'Pose vernis semi-permanent': 'vernis', 'Soin du visage hydratant': 'soin-visage',
   'Épilation sourcils': 'sourcils'
 };
+const PHOTOS_PRODUITS = {
+  'Kit de pinceaux maquillage': 'pinceaux', 'Perles de poudre bronzantes': 'perles-bronzantes', 'Rouge à lèvres mat': 'rouge-levres',
+  'Éponge à maquillage': 'eponge', 'Crème hydratante visage': 'creme-hydratante', 'Huile de figue de Barbarie': 'huile-figue'
+};
 export async function photosDemo() {
   let n = 0;
   const liste = [
     ...Object.entries(PHOTOS_SOINS).map(([nom, f]) => ['services', nom, `${f}.jpg`]),
-    ...ARTICLES.map(a => ['articles_location', a[0], `articles/${a[7]}.jpg`])
+    ...ARTICLES.map(a => ['articles_location', a[0], `articles/${a[7]}.jpg`]),
+    ...Object.entries(PHOTOS_PRODUITS).map(([nom, f]) => ['produits', nom, `produits/${f}.jpg`])
   ];
   for (const [table, nom, fichier] of liste) {
     const [s] = await q(`SELECT id FROM ${table} WHERE nom = $1 AND image_id IS NULL`, [nom]);
@@ -151,8 +156,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const cree = await initialiser({ reset: process.argv.includes('--reset') });
     console.log(cree ? '✔ Base créée avec les données de démo.' : '✔ Tables à jour (données existantes conservées).');
-    // node seed.js --photos : ajoute les illustrations aux soins existants qui n'ont pas de photo
-    if (!cree && process.argv.includes('--photos')) console.log(`✔ ${await photosDemo()} illustration(s) ajoutée(s) aux soins.`);
+    // node seed.js --photos : ajoute les photos de démonstration à ce qui n'a pas encore de photo
+    if (!cree && process.argv.includes('--photos')) console.log(`✔ ${await photosDemo()} photo(s) de démonstration ajoutée(s).`);
   } catch (e) {
     console.error('✘', e.message);
     process.exitCode = 1;

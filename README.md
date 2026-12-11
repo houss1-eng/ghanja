@@ -44,7 +44,7 @@ Comptes de démonstration (mot de passe `1234`) : cliente `20 100 200`, administ
 
 Remettre les données de démonstration : `npm run seed -- --reset` (efface tout).
 
-Illustrations des soins : `server/photos-demo/` (aux couleurs du logo, redessinées par `node photos-demo/dessiner.mjs`).
+Photos de démonstration des soins et des articles : `server/photos-demo/` (vraies photos Unsplash, sources dans `CREDITS.md`).
 `npm run seed -- --photos` les ajoute aux soins qui n'ont pas encore de photo, sans toucher aux photos de Zahra.
 
 ## Sur le téléphone (Android & iPhone) et notifications

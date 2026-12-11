@@ -134,9 +134,8 @@ function deconnexion() {
   token = null; moi = null;
   STOCK.ecrire('zahra-token', null);
   fermer();
-  $('app').classList.add('hidden');
-  $('auth').classList.remove('hidden');
   location.hash = '';
+  essayer(demarrerVisiteur);
 }
 
 async function demarrer(t) {
@@ -145,12 +144,52 @@ async function demarrer(t) {
   await rafraichirMoi();
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
-  if (!location.hash) location.hash = '#/' + pages()[0][0];
+  // Action commencée sans compte (réserver, commander, louer…) : on la reprend après la connexion
+  const suite = APRES_CONNEXION;
+  APRES_CONNEXION = null;
+  if (suite && moi.role === 'cliente') location.hash = '#/' + suite.page;
+  else if (!location.hash || suite) location.hash = '#/' + pages()[0][0];
   await afficher();
+  if (suite && moi.role === 'cliente') essayer(suite.action);
   activerPushAuto();
 }
 async function rafraichirMoi() {
+  if (!token) { CAT = await api('/catalogue'); return; }
   [moi, CAT] = await Promise.all([api('/moi'), api('/catalogue')]);
+}
+
+// ================= VISITEUR (sans compte) =================
+// Tout le monde peut regarder les soins, la boutique, les robes et les réalisations.
+// Un compte est demandé seulement pour réserver, commander, louer ou acheter.
+let APRES_CONNEXION = null;   // { page, action } : ce que la visiteuse voulait faire
+async function demarrerVisiteur() {
+  moi = null;
+  CAT = await api('/catalogue');
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  if (!location.hash) location.hash = '#/accueil';
+  await afficher();
+}
+// Vrai si connectée ; sinon ouvre l'écran de connexion et garde l'action pour après
+function exigerCompte(message, page, action) {
+  if (moi) return true;
+  APRES_CONNEXION = action ? { page, action } : null;
+  fermer();
+  afficherConnexion(message);
+  return false;
+}
+function afficherConnexion(message) {
+  $('auth-message').textContent = message || '';
+  $('auth-message').classList.toggle('hidden', !message);
+  $('btn-visite').classList.remove('hidden');
+  $('app').classList.add('hidden');
+  $('auth').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function continuerVisite() {
+  APRES_CONNEXION = null;
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
 }
 
 // ================= NAVIGATION =================
@@ -164,13 +203,14 @@ const PAGES_ADMIN = [
   ['catalogue', '🗂️', 'Catalogue'], ['equipe', '👩‍🎨', 'Équipe'], ['galerie', '📸', 'Réalisations'], ['reglages', '⚙️', 'Réglages']
 ];
 const PAGES_EMPLOYE = [['planning', '📅', 'Mon planning'], ['profil', '👤', 'Profil']];
-const pages = () => moi.role === 'admin' ? PAGES_ADMIN : moi.role === 'employe' ? PAGES_EMPLOYE : PAGES_CLIENTE;
+const PAGES_VISITEUR = PAGES_CLIENTE.filter(([id]) => !['activites', 'profil'].includes(id));
+const pages = () => !moi ? PAGES_VISITEUR : moi.role === 'admin' ? PAGES_ADMIN : moi.role === 'employe' ? PAGES_EMPLOYE : PAGES_CLIENTE;
 const TITRES = { notifications: 'Notifications' };
 let pageActuelle = null;
 let attente = {};   // administration : nombre d'éléments à traiter par page
 
 function aller(p) { location.hash = '#/' + p; }
-window.addEventListener('hashchange', () => { basculerMenu(false); if (moi) afficher(); });
+window.addEventListener('hashchange', () => { basculerMenu(false); if (!$('app').classList.contains('hidden')) afficher(); });
 
 // Téléphone : menu latéral ouvert par le bouton ☰ (fermé en touchant à côté, ✕, ou en choisissant une page)
 function basculerMenu(ouvrir) {
@@ -186,7 +226,11 @@ function dessinerMenu() {
     return `<a href="#/${id}" class="${id === pageActuelle ? 'actif' : ''}"><span class="ico">${ico}</span>${nom}${n}</a>`;
   };
   $('menu-liens').innerHTML = pages().map(lien).join('');
-  $('menu-moi').innerHTML = `<b>${esc(moi.nom)}</b><span>${ROLES[moi.role]}</span>`;
+  $('menu-moi').innerHTML = moi ? `<b>${esc(moi.nom)}</b><span>${ROLES[moi.role]}</span>`
+    : '<b>Bienvenue 🌸</b><span>Visite sans compte</span>';
+  // Visiteuse : « Se connecter » à la place de « Déconnexion », pas de cloche
+  $('lien-compte').innerHTML = moi ? '<span class="ico">🚪</span>Déconnexion' : '<span class="ico">🔑</span>Se connecter / Créer un compte';
+  document.querySelector('.cloche').classList.toggle('hidden', !moi);
   // Pastille sur le bouton ☰ : quelque chose à traiter dans le menu
   const total = Object.values(attente).reduce((s, n) => s + (n || 0), 0);
   document.querySelector('.btn-menu').classList.toggle('a-traiter', total > 0);
@@ -197,9 +241,9 @@ async function afficher() {
   pageActuelle = RENDU[p] && (p === 'notifications' || pages().some(x => x[0] === p)) ? p : pages()[0][0];
   const def = pages().find(x => x[0] === pageActuelle);
   $('titre-page').textContent = def ? def[2] : TITRES[pageActuelle];
-  if (moi.role === 'admin') await essayer(chargerAttente);
+  if (moi && moi.role === 'admin') await essayer(chargerAttente);
   dessinerMenu();
-  essayer(chargerNotifs);
+  if (moi) essayer(chargerNotifs);
   $('page').innerHTML = '<p class="muted">Chargement…</p>';
   window.scrollTo(0, 0);
   await essayer(() => RENDU[pageActuelle]());
@@ -257,6 +301,7 @@ const RENDU = {};
 
 RENDU.accueil = async () => {
   await rafraichirMoi();
+  if (!moi) return accueilVisiteur();
   const [resas, reals] = await Promise.all([api('/reservations'), api('/realisations')]);
   const prochains = resas.filter(r => ['en_attente', 'confirmee'].includes(r.statut) && r.date >= CAT.aujourdhui)
     .sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
@@ -265,6 +310,7 @@ RENDU.accueil = async () => {
     <p class="muted">Bienvenue chez Zahra Abed House, votre espace beauté à Gabès.</p>
     ${cartePush()}
     ${bannieresPromo()}
+    ${raccourcis()}
     ${carteFidelite(moi.fidelite)}
     <div class="carte">
       <div class="row between"><h3 style="margin:0">Mes prochains rendez-vous</h3>
@@ -276,13 +322,69 @@ RENDU.accueil = async () => {
         <a class="btn btn-sm" href="#/galerie">Tout voir</a></div>
       <div class="galerie" style="margin-top:12px">${reals.slice(0, 6).map(vignette).join('')}</div>
     </div>` : ''}
-    <div class="stats">
-      <a class="stat" href="#/reserver"><div class="val">💄</div><div class="lib">Réserver un soin</div></a>
-      <a class="stat" href="#/boutique"><div class="val">🛍️</div><div class="lib">Boutique beauté</div></a>
-      <a class="stat" href="#/location"><div class="val">👰</div><div class="lib">Location robes & tenues</div></a>
-    </div>
     ${pied()}`;
 };
+
+// Raccourcis de l'accueil : une carte photo par espace (soins, boutique, robes), avec les vrais chiffres du catalogue
+function raccourcis() {
+  const avecPhoto = (liste, prefere) => (prefere && liste.find(x => prefere(x) && x.image_id)) || liste.find(x => x.image_id);
+  const min = l => l.length ? Math.min(...l) : null;
+  const ficheRobes = CAT.categories.find(c => c.image_id && c.nom === 'Robes de mariée');
+  const loc = CAT.articles.filter(a => a.prix_jour != null);
+  const cartes = [
+    { page: 'reserver', ico: '💄', titre: 'Réserver un soin', cible: 'services',
+      photo: avecPhoto(CAT.services, s => s.categorie === 'Maquillage' && /mari/i.test(s.nom)),
+      infos: [`${CAT.services.length} soin${CAT.services.length > 1 ? 's' : ''}`, min(CAT.services.map(s => s.prix_promo)) != null ? `dès ${dt(min(CAT.services.map(s => s.prix_promo)))}` : ''],
+      action: 'Choisir mon créneau' },
+    { page: 'boutique', ico: '🛍️', titre: 'Boutique beauté', cible: 'produits',
+      photo: avecPhoto(CAT.produits),
+      infos: [`${CAT.produits.length} produit${CAT.produits.length > 1 ? 's' : ''}`, min(CAT.produits.map(p => p.prix_promo)) != null ? `dès ${dt(min(CAT.produits.map(p => p.prix_promo)))}` : ''],
+      action: 'Voir les produits' },
+    { page: 'location', ico: '👰', titre: 'Robes & tenues', cible: 'location',
+      photo: ficheRobes || avecPhoto(CAT.articles, a => a.categorie === 'Robes de mariée'),
+      infos: [`${CAT.articles.length} article${CAT.articles.length > 1 ? 's' : ''}`, min(loc.map(a => a.prix_promo)) != null ? `location dès ${dt(min(loc.map(a => a.prix_promo)))}` : ''],
+      action: 'Trouver ma tenue' }
+  ];
+  return `<div class="raccourcis">${cartes.map((c, i) => {
+    const promo = promoPour(c.cible);
+    return `<a class="raccourci" href="#/${c.page}" style="--i:${i}">
+      ${c.photo ? `<img src="${imgUrl(c.photo.image_id)}" alt="" loading="lazy">` : ''}
+      ${promo ? `<span class="raccourci-promo">🎉 -${promo.remise_pct} %</span>` : ''}
+      <div class="raccourci-texte">
+        <span class="raccourci-ico">${c.ico}</span>
+        <h3>${c.titre}</h3>
+        <span class="raccourci-infos">${c.infos.filter(Boolean).join(' · ')}</span>
+        <span class="raccourci-action">${c.action} <b>→</b></span>
+      </div>
+    </a>`;
+  }).join('')}</div>`;
+}
+
+// Accueil sans compte : promotions, réalisations, liens, et invitation à créer un compte (carte fidélité)
+async function accueilVisiteur() {
+  const reals = await api('/realisations');
+  const f = CAT.reglages.fidelite;
+  $('page').innerHTML = `
+    <h1>Bienvenue chez Zahra Abed House 🌸</h1>
+    <p class="muted">Bridal make-up, beauté et spa à Gabès. Découvrez nos soins, notre boutique et nos robes.</p>
+    ${bannieresPromo()}
+    ${raccourcis()}
+    <div class="fidelite">
+      <h3>💖 Carte fidélité</h3>
+      <div class="small">Après ${f.seuil} soins, le ${f.seuil + 1}<sup>e</sup> est ${f.remise === 100 ? 'offert' : `à -${f.remise} %`}.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-primary btn-sm" onclick="afficherConnexion();ongletAuth('inscription')">Créer mon compte</button>
+        <button class="btn btn-sm" onclick="afficherConnexion();ongletAuth('login')">Se connecter</button>
+      </div>
+    </div>
+    ${reals.length ? `<div class="carte">
+      <div class="row between"><h3 style="margin:0">📸 Les dernières réalisations de Zahra</h3>
+        <a class="btn btn-sm" href="#/galerie">Tout voir</a></div>
+      <div class="galerie" style="margin-top:12px">${reals.slice(0, 6).map(vignette).join('')}</div>
+    </div>` : ''}
+    ${cartePush()}
+    ${pied()}`;
+}
 
 function ligneResa(r) {
   const [j, m] = [new Date(r.date + 'T00:00:00').getDate(), new Date(r.date + 'T00:00:00').toLocaleDateString('fr-FR', { month: 'short' })];
@@ -321,6 +423,7 @@ function prixAffiche(normal, promo) {
 
 RENDU.reserver = async () => {
   if (!RES.date) RES.date = CAT.aujourdhui;
+  if (!moi) { RES.service = null; return dessinerServices(); }
   EQUIPE = await api('/equipe');
   if (!RES.service) return dessinerServices();
   dessinerReservation();
@@ -329,7 +432,7 @@ function dessinerServices() {
   const cats = ['Tous', ...new Set(CAT.services.map(s => s.categorie))];
   const liste = CAT.services.filter(s => RES.filtre === 'Tous' || s.categorie === RES.filtre);
   $('page').innerHTML = `
-    ${moi.fidelite.cadeauDisponible ? `<div class="fidelite" style="padding:14px 18px"><b>🎁 Votre prochain soin est ${moi.fidelite.remise === 100 ? 'offert' : 'à -' + moi.fidelite.remise + ' %'} !</b></div>` : ''}
+    ${moi && moi.fidelite.cadeauDisponible ? `<div class="fidelite" style="padding:14px 18px"><b>🎁 Votre prochain soin est ${moi.fidelite.remise === 100 ? 'offert' : 'à -' + moi.fidelite.remise + ' %'} !</b></div>` : ''}
     <div class="filtres">${cats.map(c => `<button class="${c === RES.filtre ? 'actif' : ''}" onclick="RES.filtre='${esc(c)}';dessinerServices()">${c === 'Tous' ? 'Tous' : icone(c) + ' ' + esc(c)}</button>`).join('')}</div>
     <div class="grille">${liste.map(s => `<div class="item">
       <div class="photo">${photo(s)}</div>
@@ -340,6 +443,7 @@ function dessinerServices() {
     </div>`).join('') || vide('💄', 'Aucun soin dans cette catégorie.')}</div>`;
 }
 function choisirService(id) {
+  if (!exigerCompte('Connectez-vous ou créez votre compte pour réserver ce soin.', 'reserver', () => choisirService(id))) return;
   RES.service = CAT.services.find(s => s.id === id);
   RES.heure = null;
   RES.employe = null;
@@ -438,7 +542,7 @@ function dessinerBoutique() {
   const nb = lignes.reduce((s, l) => s + l.qte, 0);
   const total = lignes.reduce((s, l) => s + l.qte * l.p.prix_promo, 0);
   $('page').innerHTML = `
-    <p class="muted">Commandez en ligne, récupérez au centre (Beb Bhar, Gabès).</p>
+    <p class="muted">Commandez en ligne, récupérez au centre (Gabès).</p>
     <div class="filtres">${cats.map(c => `<button class="${c === filtreBoutique ? 'actif' : ''}" onclick="filtreBoutique='${esc(c)}';dessinerBoutique()">${esc(c)}</button>`).join('')}</div>
     <div class="grille">${liste.map(p => `<div class="item">
       <div class="photo">${photo(p)}</div>
@@ -478,6 +582,8 @@ function voirPanier() {
     <div class="pied"><button class="btn btn-primary btn-block" onclick="commander(this)">Commander</button></div>`);
 }
 async function commander(btn) {
+  // Le panier est gardé sur le téléphone : après la connexion, il est rouvert tel quel
+  if (!exigerCompte('Connectez-vous ou créez votre compte pour envoyer votre commande.', 'boutique', voirPanier)) return;
   btn.disabled = true;
   try {
     await api('/commandes', { method: 'POST', body: { lignes: lignesPanier().map(l => ({ produit_id: l.p.id, quantite: l.qte })) } });
@@ -594,7 +700,9 @@ function cartesCategories(libres) {
 
 // Achat d'une robe / d'un accessoire : l'article est réservé pour la cliente jusqu'à la confirmation de Zahra
 function acheter(id) {
+  if (!exigerCompte('Connectez-vous ou créez votre compte pour acheter cet article.', 'location', () => acheter(id))) return;
   const a = CAT.articles.find(x => x.id === id);
+  if (!a) return toast('Cet article n’est plus disponible.', true);
   ouvrir(`🛍️ Acheter : ${esc(a.nom)}`, `
     ${a.image_id ? `<img class="apercu-image" src="${imgUrl(a.image_id)}" alt="">` : ''}
     <p class="muted">${esc(a.description)}${a.taille ? ' · Taille ' + esc(a.taille) : ''}</p>
@@ -617,7 +725,9 @@ async function envoyerAchat(btn, id) {
 
 let LOC = null;
 async function louer(id) {
+  if (!exigerCompte('Connectez-vous ou créez votre compte pour louer cet article.', 'location', () => louer(id))) return;
   const a = CAT.articles.find(x => x.id === id);
+  if (!a) return toast('Cet article n’est plus disponible.', true);
   const occupation = await essayer(() => api(`/articles/${id}/occupation`));
   if (!occupation) return;
   // Dates déjà choisies dans le filtre « Quand en avez-vous besoin ? »
@@ -841,7 +951,7 @@ async function voirPhoto(id) {
   if (!r) return;
   ouvrir(esc(r.titre || r.categorie), `<img src="${imgUrl(r.image_id)}" alt="" style="width:100%;border-radius:14px;display:block">
     <p class="muted small">${esc(r.categorie)} · ${dateHeure(r.created_at)}</p>
-    ${moi.role === 'admin'
+    ${moi && moi.role === 'admin'
       ? `<div class="pied"><button class="btn btn-danger" onclick="supprimerPhoto(${r.id})">Supprimer la photo</button></div>`
       : `<div class="pied"><button class="btn btn-primary btn-block" onclick="fermer();aller('reserver')">💄 Je veux le même : réserver</button></div>`}`);
 }
@@ -852,7 +962,7 @@ RENDU.galerie = async () => {
   dessinerGalerie();
 };
 function dessinerGalerie() {
-  const admin = moi.role === 'admin';
+  const admin = !!moi && moi.role === 'admin';
   const cats = ['Tous', ...new Set(REALS.map(r => r.categorie))];
   if (!cats.includes(filtreGalerie)) filtreGalerie = 'Tous';
   const liste = REALS.filter(r => filtreGalerie === 'Tous' || r.categorie === filtreGalerie);
@@ -1603,6 +1713,8 @@ function rafraichirCartePush() { const c = $('carte-push'); if (c) c.innerHTML =
 function htmlCartePush() {
   const mode = modePush();
   const installer = estInstallee ? '' : '<button class="btn btn-sm" onclick="installer()">📲 Installer l\'application</button>';
+  // Sans compte : seulement l'installation (les notifications viennent après la connexion)
+  if (!moi) return installer ? `<div class="carte-push"><b>📲 Zahra Abed House sur votre téléphone</b><div class="row">${installer}</div></div>` : '';
   if (mode === 'ios-installer') return `<div class="carte-push">
     <b>🔔 Recevez vos notifications sur l'iPhone</b>
     <span class="small">Installez d'abord l'application sur l'écran d'accueil, puis ouvrez-la depuis l'icône.</span>
@@ -1633,5 +1745,6 @@ $('adresse-auth').textContent = '📍 ' + CONTACT.adresse;
   if (token) {
     try { await demarrer(token); return; } catch (e) { STOCK.ecrire('zahra-token', null); token = null; }
   }
-  $('auth').classList.remove('hidden');
+  // Sans compte : on entre directement dans l'application en visiteuse
+  try { await demarrerVisiteur(); } catch (e) { $('auth').classList.remove('hidden'); }
 })();
