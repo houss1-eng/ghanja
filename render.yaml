@@ -17,5 +17,5 @@ services:
       - key: JWT_SECRET
         generateValue: true    # clé secrète générée automatiquement par Render
       - key: PUSH_CONTACT
-        value: mailto:contact@elghanja.tn
+        value: mailto:contact@zahra.tn
       # Emails des promotions (facultatif) : SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM

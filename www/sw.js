@@ -1,7 +1,7 @@
-/* Service worker El Ghanja
+/* Service worker Zahra Abed House
    - l'application s'ouvre même sans réseau (dernière version visitée) ;
    - notifications envoyées par le serveur (Web Push) : affichées dans la barre du téléphone, même application fermée. */
-const CACHE = 'ghanja-v2';
+const CACHE = 'zahra-v1';
 const FICHIERS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './img/logo.png', './img/maquillage.jpg', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'
@@ -31,11 +31,11 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { texte: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.titre || 'El Ghanja', {
+  e.waitUntil(self.registration.showNotification(d.titre || 'Zahra Abed House', {
     body: d.texte || 'Nouvelle notification',
     icon: 'icons/icon-192.png',
     badge: 'icons/badge-96.png',
-    tag: 'ghanja-' + Date.now(),
+    tag: 'zahra-' + Date.now(),
     data: { type: d.type || '' }
   }));
 });

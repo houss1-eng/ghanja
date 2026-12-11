@@ -1,8 +1,8 @@
 {
-  "name": "ghanja",
+  "name": "zahra-abed-house",
   "version": "1.0.0",
   "private": true,
-  "description": "El Ghanja – Safa Make-up Artist – réservations, boutique, location, promotions et fidélité",
+  "description": "Zahra Abed House – Bridal Make Up, Beauty & Spa – réservations, boutique, location, promotions et fidélité",
   "scripts": {
     "db": "docker compose up -d",
     "dev": "npm run db && node server/index.js",

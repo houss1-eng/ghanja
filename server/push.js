@@ -13,7 +13,7 @@ let clePublique = null;
 export async function initialiserPush() {
   let cles = await parametre('vapid', null);
   if (!cles) { cles = webpush.generateVAPIDKeys(); await definirParametre('vapid', cles); }
-  webpush.setVapidDetails(process.env.PUSH_CONTACT || 'mailto:contact@elghanja.tn', cles.publicKey, cles.privateKey);
+  webpush.setVapidDetails(process.env.PUSH_CONTACT || 'mailto:contact@zahra.tn', cles.publicKey, cles.privateKey);
   clePublique = cles.publicKey;
 }
 export const cle = () => clePublique;

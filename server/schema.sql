@@ -1,4 +1,4 @@
--- ================= SCHÉMA POSTGRESQL – El Ghanja – Safa Make-up Artist =================
+-- ================= SCHÉMA POSTGRESQL – Zahra Abed House – Bridal Make Up, Beauty & Spa =================
 -- Deux espaces : Administration (email), Clientes (numéro de téléphone).
 -- Trois activités : réservations de soins, boutique (vente), location (robes, tenues, accessoires).
 -- Promotions envoyées à toutes les clientes ; fidélité : après N soins terminés, le suivant est offert / remisé.
@@ -158,7 +158,7 @@ CREATE TABLE IF NOT EXISTS notifications_lues (
   PRIMARY KEY (notification_id, user_id)
 );
 
--- ================= RÉALISATIONS (galerie du travail de Safa) =================
+-- ================= RÉALISATIONS (galerie du travail de Zahra) =================
 CREATE TABLE IF NOT EXISTS realisations (
   id         SERIAL PRIMARY KEY,
   titre      TEXT NOT NULL DEFAULT '',

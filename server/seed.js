@@ -56,14 +56,14 @@ export async function initialiser({ reset = false } = {}) {
   await definirParametre('location', LOCATION);
 
   const mdp = await bcrypt.hash('1234', 10);
-  // Safa : administratrice et maquilleuse (elle fait partie de l'équipe)
+  // Zahra : administratrice et maquilleuse (elle fait partie de l'équipe)
   await q(`INSERT INTO users (nom, email, telephone, password, role, equipe, specialites) VALUES
-    ('Safa – El Ghanja', 'admin@elghanja.tn', '26 972 623', $1, 'admin', true, '{Maquillage}')`, [mdp]);
+    ('Zahra Abed', 'admin@zahra.tn', '26 972 623', $1, 'admin', true, '{Maquillage}')`, [mdp]);
   // Équipe de démonstration (mot de passe 1234)
   for (const [nom, email, tel, specialites] of [
-    ['Amira', 'amira@elghanja.tn', '22 111 222', '{Coiffure}'],
-    ['Ines', 'ines@elghanja.tn', '22 333 444', '{Maquillage,Épilation}'],
-    ['Nour', 'nour@elghanja.tn', '22 555 666', '{Ongles,"Soins visage"}']
+    ['Amira', 'amira@zahra.tn', '22 111 222', '{Coiffure}'],
+    ['Ines', 'ines@zahra.tn', '22 333 444', '{Maquillage,Épilation}'],
+    ['Nour', 'nour@zahra.tn', '22 555 666', '{Ongles,"Soins visage"}']
   ])
     await q(`INSERT INTO users (nom, email, telephone, password, role, equipe, specialites)
       VALUES ($1, $2, $3, $4, 'employe', true, $5)`, [nom, email, tel, mdp, specialites]);
@@ -76,7 +76,7 @@ export async function initialiser({ reset = false } = {}) {
     ['Brushing', 'Coiffure', 'Brushing lisse ou wavy', 15, 45],
     ['Maquillage jour', 'Maquillage', 'Maquillage naturel et lumineux', 35, 45],
     ['Maquillage soirée', 'Maquillage', 'Maquillage pour fêtes et soirées', 60, 60],
-    ['Maquillage mariée', 'Maquillage', 'Essai + jour J par Safa', 250, 120],
+    ['Maquillage mariée', 'Maquillage', 'Essai + jour J par Zahra', 250, 120],
     ['Maquillage fiançailles / outia', 'Maquillage', 'Look traditionnel ou moderne', 120, 90],
     ['Pose de faux cils', 'Maquillage', 'Cils à la bande ou bouquets', 15, 20],
     ['Chignon & coiffure soirée', 'Coiffure', 'Chignon, ondulations, accessoires', 50, 60],
@@ -121,7 +121,7 @@ export async function initialiser({ reset = false } = {}) {
 }
 
 // Illustrations des soins (dossier photos-demo/, dessinées par photos-demo/dessiner.mjs).
-// Seulement pour les soins qui n'ont pas encore de photo : celles de Safa ne sont jamais remplacées.
+// Seulement pour les soins qui n'ont pas encore de photo : celles de Zahra ne sont jamais remplacées.
 const PHOTOS_SOINS = {
   'Brushing': 'brushing', 'Chignon & coiffure soirée': 'chignon', 'Maquillage fiançailles / outia': 'maquillage-outia',
   'Maquillage jour': 'maquillage-jour', 'Maquillage mariée': 'maquillage-mariee', 'Maquillage soirée': 'maquillage-soiree',

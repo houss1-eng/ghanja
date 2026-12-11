@@ -1,16 +1,16 @@
 /* =========================================================
-   El Ghanja – Safa Make-up Artist (Gabès)
+   Zahra Abed House – Bridal Make Up, Beauty & Spa (Gabès)
    Espaces : Clientes (réserver, boutique, location, fidélité) et Administration.
    Les données viennent de l'API du serveur (dossier server/, PostgreSQL).
    ========================================================= */
 
 // ================= CONTACTS (carte de visite) =================
 const CONTACT = {
-  telephone: '+216 26 972 623',
-  whatsapp: 'https://wa.me/21626972623',
-  instagram: { nom: 'El Ghanja MakeUp', url: 'https://www.instagram.com/explore/search/keyword/?q=El%20Ghanja%20MakeUp' },
-  facebook: { nom: 'El Ghanja Make Up Beauty', url: 'https://www.facebook.com/search/top?q=El%20Ghanja%20Make%20Up%20Beauty' },
-  adresse: 'Cité Taha Hassine, Beb Bhar, Gabès'
+  telephone: '+216 25 011 269',
+  whatsapp: 'https://wa.me/21625011269',
+  instagram: { nom: 'zahra.abed_house', url: 'https://www.instagram.com/zahra.abed_house/' },
+  facebook: { nom: 'Zahra Abed House', url: 'https://www.facebook.com/search/top?q=Zahra%20Abed%20House' },
+  adresse: 'Gabès, Tunisie · Centre 25 011 269 · Showroom 25 138 074'
 };
 const SVG = {
   whatsapp: '<svg viewBox="0 0 24 24"><path style="fill:none;stroke:#fff;stroke-width:1.8" d="M12 2.8a9.2 9.2 0 0 0-7.9 13.9L3 21l4.4-1.1A9.2 9.2 0 1 0 12 2.8z"/><path d="M8.6 7.6c.3-.5.6-.6 1-.6h.6l1 2.3c.1.3 0 .5-.2.7l-.6.7a6.4 6.4 0 0 0 2.8 2.8l.7-.6c.2-.2.5-.3.7-.2l2.3 1c.1.4 0 1.2-.6 1.6-.6.4-1.6.6-3-.1a9.8 9.8 0 0 1-4.2-4.2c-.6-1.3-.6-2.3-.5-3.4z"/></svg>',
@@ -54,12 +54,18 @@ const badge = (type, s) => { const [t, c] = STATUTS[type][s] || [s, 'gris']; ret
 const CIBLES = { tout: 'Tout', services: 'Soins & maquillage', produits: 'Boutique', location: 'Location' };
 
 // ================= ÉTAT =================
-let token = STOCK.lire('ghanja-token');
+// Anciennes clés (avant le nouveau nom) : reprises une seule fois, pour ne déconnecter personne
+for (const k of ['token', 'panier']) {
+  const ancien = STOCK.lire('ghanja-' + k);
+  if (ancien && !STOCK.lire('zahra-' + k)) STOCK.ecrire('zahra-' + k, ancien);
+  if (ancien) STOCK.ecrire('ghanja-' + k, null);
+}
+let token = STOCK.lire('zahra-token');
 let moi = null;          // utilisateur connecté (+ carte fidélité)
 let CAT = null;          // catalogue : soins, produits, articles, promotions, réglages
 let NOTIFS = [];
 let panier = {};         // produit_id → quantité
-try { panier = JSON.parse(STOCK.lire('ghanja-panier') || '{}') || {}; } catch (e) { panier = {}; }
+try { panier = JSON.parse(STOCK.lire('zahra-panier') || '{}') || {}; } catch (e) { panier = {}; }
 
 // ================= API =================
 async function api(chemin, { method = 'GET', body } = {}) {
@@ -126,7 +132,7 @@ async function inscription(e) {
 function deconnexion() {
   desactiverPush();
   token = null; moi = null;
-  STOCK.ecrire('ghanja-token', null);
+  STOCK.ecrire('zahra-token', null);
   fermer();
   $('app').classList.add('hidden');
   $('auth').classList.remove('hidden');
@@ -135,7 +141,7 @@ function deconnexion() {
 
 async function demarrer(t) {
   token = t;
-  STOCK.ecrire('ghanja-token', t);
+  STOCK.ecrire('zahra-token', t);
   await rafraichirMoi();
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
@@ -244,7 +250,7 @@ function bannieresPromo() {
   </div>`).join('');
 }
 
-const pied = () => `<div class="pied-contact"><div class="signature" style="margin-bottom:6px">Safa Make-up Artist</div>
+const pied = () => `<div class="pied-contact"><div class="signature" style="margin-bottom:6px">Bridal Make Up · Beauty &amp; Spa</div>
   <div class="contacts">${htmlContacts()}</div><p class="adresse">📍 ${CONTACT.adresse}</p></div>`;
 
 const RENDU = {};
@@ -256,7 +262,7 @@ RENDU.accueil = async () => {
     .sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
   $('page').innerHTML = `
     <h1>Bonjour ${esc(moi.nom.split(' ')[0])} 🌸</h1>
-    <p class="muted">Bienvenue chez El Ghanja, votre espace beauté à Gabès.</p>
+    <p class="muted">Bienvenue chez Zahra Abed House, votre espace beauté à Gabès.</p>
     ${cartePush()}
     ${bannieresPromo()}
     ${carteFidelite(moi.fidelite)}
@@ -266,7 +272,7 @@ RENDU.accueil = async () => {
       ${prochains.length ? prochains.slice(0, 3).map(ligneResa).join('') : vide('📅', 'Aucun rendez-vous à venir.')}
     </div>
     ${reals.length ? `<div class="carte">
-      <div class="row between"><h3 style="margin:0">📸 Les dernières réalisations de Safa</h3>
+      <div class="row between"><h3 style="margin:0">📸 Les dernières réalisations de Zahra</h3>
         <a class="btn btn-sm" href="#/galerie">Tout voir</a></div>
       <div class="galerie" style="margin-top:12px">${reals.slice(0, 6).map(vignette).join('')}</div>
     </div>` : ''}
@@ -302,7 +308,7 @@ async function annulerResa(id) {
 // ----- Réserver -----
 const RES = { service: null, date: null, heure: null, filtre: 'Tous', creneaux: [], employe: null };
 let EQUIPE = [];
-const avatar = (m, taille = 44) => `<span class="avatar" style="width:${taille}px;height:${taille}px">${m.photo_id ? `<img src="${imgUrl(m.photo_id)}" alt="">` : esc((m.nom || '?').replace(/^Safa.*/, 'Safa')[0])}</span>`;
+const avatar = (m, taille = 44) => `<span class="avatar" style="width:${taille}px;height:${taille}px">${m.photo_id ? `<img src="${imgUrl(m.photo_id)}" alt="">` : esc((m.nom || '?').replace(/^Zahra.*/, 'Zahra')[0])}</span>`;
 const membresDuSoin = s => EQUIPE.filter(m => m.specialites.includes(s.categorie));
 const prenom = nom => String(nom || '').split(/\s[–-]\s|\s/)[0];
 
@@ -404,7 +410,7 @@ async function confirmerResa(btn) {
   btn.disabled = true;
   try {
     const r = await api('/reservations', { method: 'POST', body: { service_id: RES.service.id, date: RES.date, heure: RES.heure, note: $('r-note').value, employe_id: RES.employe } });
-    toast(r.cadeau ? '🎁 Réservé avec votre cadeau fidélité !' : '✔ Réservation envoyée, Safa va la confirmer.');
+    toast(r.cadeau ? '🎁 Réservé avec votre cadeau fidélité !' : '✔ Réservation envoyée, Zahra va la confirmer.');
     RES.service = null; RES.heure = null;
     aller('activites');
   } catch (e) {
@@ -416,7 +422,7 @@ async function confirmerResa(btn) {
 
 // ----- Boutique -----
 let filtreBoutique = 'Tous';
-const sauverPanier = () => STOCK.ecrire('ghanja-panier', JSON.stringify(panier));
+const sauverPanier = () => STOCK.ecrire('zahra-panier', JSON.stringify(panier));
 const lignesPanier = () => Object.entries(panier)
   .map(([id, qte]) => ({ p: CAT.produits.find(x => x.id === Number(id)), qte }))
   .filter(l => l.p);
@@ -507,7 +513,7 @@ function effacerDatesLocation() {
   FL.debut = FL.fin = ''; FL.occ = OCC_VIDE; FL.mode = 'tout';
   dessinerLocation();
 }
-// Ordre d'affichage des catégories (les autres, créées par Safa, viennent après)
+// Ordre d'affichage des catégories (les autres, créées par Zahra, viennent après)
 const ORDRE_CATS = ['Robes de mariée', 'Tenues traditionnelles', 'Caftans & takchita', 'Robes de soirée', 'Bijoux', 'Accessoires'];
 const rangCat = c => { const i = ORDRE_CATS.indexOf(c); return i < 0 ? 99 : i; };
 function choisirCategorie(i) {
@@ -521,7 +527,7 @@ function dessinerLocation() {
   if (FL.mode === 'louer') base = base.filter(a => a.prix_jour != null);
   if (FL.mode === 'acheter') base = base.filter(a => a.prix_vente != null);
   const libres = FL.debut ? base.filter(a => !FL.occ.bloques.includes(a.id)) : base;
-  // Catégories dans l'ordre choisi par Safa, seulement celles qui ont des articles
+  // Catégories dans l'ordre choisi par Zahra, seulement celles qui ont des articles
   const ordre = CAT.categories.map(c => c.nom);
   FL.cats = [...new Set(CAT.articles.map(a => a.categorie))]
     .sort((a, b) => (ordre.indexOf(a) + 1 || 999) - (ordre.indexOf(b) + 1 || 999) || a.localeCompare(b));
@@ -586,14 +592,14 @@ function cartesCategories(libres) {
   }).join('')}</div>`;
 }
 
-// Achat d'une robe / d'un accessoire : l'article est réservé pour la cliente jusqu'à la confirmation de Safa
+// Achat d'une robe / d'un accessoire : l'article est réservé pour la cliente jusqu'à la confirmation de Zahra
 function acheter(id) {
   const a = CAT.articles.find(x => x.id === id);
   ouvrir(`🛍️ Acheter : ${esc(a.nom)}`, `
     ${a.image_id ? `<img class="apercu-image" src="${imgUrl(a.image_id)}" alt="">` : ''}
     <p class="muted">${esc(a.description)}${a.taille ? ' · Taille ' + esc(a.taille) : ''}</p>
     <div class="recap"><div class="ligne-prix total" style="border:0;margin:0;padding:0"><span>Prix</span><span>${dt(a.prix_vente)}</span></div>
-      <div class="small muted">L'article est mis de côté pour vous. Safa confirme, puis vous payez et le récupérez au centre.</div></div>
+      <div class="small muted">L'article est mis de côté pour vous. Zahra confirme, puis vous payez et le récupérez au centre.</div></div>
     <p class="error" id="ach-err"></p>
     <div class="pied"><button class="btn" onclick="fermer()">Annuler</button>
       <button class="btn btn-primary" onclick="envoyerAchat(this, ${a.id})">Je l'achète</button></div>`);
@@ -603,7 +609,7 @@ async function envoyerAchat(btn, id) {
   try {
     await api('/achats', { method: 'POST', body: { article_id: id } });
     fermer();
-    toast('✔ Article mis de côté pour vous ! Safa va confirmer.');
+    toast('✔ Article mis de côté pour vous ! Zahra va confirmer.');
     ACT = 'achats';
     aller('activites');
   } catch (e) { $('ach-err').textContent = e.message; btn.disabled = false; }
@@ -716,7 +722,7 @@ function ligneLocation(l) {
   const admin = moi.role === 'admin';
   let actions = '';
   if (admin && l.statut === 'demandee') {
-    const msg = `Bonjour ${l.client}, c'est El Ghanja 🌸 Votre demande de location « ${l.article} » (du ${dateCourte(l.date_debut)} au ${dateCourte(l.date_fin)}) attend une avance de ${l.avance_due} DT avant ${dateHeure(l.expire_le)}. Passez au centre pour la réserver !`;
+    const msg = `Bonjour ${l.client}, c'est Zahra Abed House 🌸 Votre demande de location « ${l.article} » (du ${dateCourte(l.date_debut)} au ${dateCourte(l.date_fin)}) attend une avance de ${l.avance_due} DT avant ${dateHeure(l.expire_le)}. Passez au centre pour la réserver !`;
     actions = `<button class="btn btn-ok btn-sm" onclick="recevoirAvance(${l.id})">💰 Avance reçue</button>
       <button class="btn btn-sm" onclick="rappelerAvance(${l.id})">⏰ Rappeler</button>
       <a class="btn btn-sm" href="tel:${esc(l.telephone)}" title="Appeler">📞</a>
@@ -864,7 +870,7 @@ function dessinerGalerie() {
       <div class="galerie" id="g-apercu" style="margin-top:10px"></div>
       <p class="error" id="g-err"></p>
       <button class="btn btn-primary" id="g-publier" disabled onclick="publierPhotos(this)">Publier</button>
-    </div>` : '<p class="muted">Le travail de Safa : maquillages, coiffures et tenues de nos clientes 💖</p>'}
+    </div>` : '<p class="muted">Le travail de Zahra : maquillages, coiffures et tenues de nos clientes 💖</p>'}
     ${REALS.length ? `<div class="filtres">${cats.map((c, i) => `<button class="${c === filtreGalerie ? 'actif' : ''}" onclick="filtreGalerie=${i ? `'${esc(c)}'` : `'Tous'`};dessinerGalerie()">${esc(c)}</button>`).join('')}</div>` : ''}
     <div class="galerie">${liste.map(vignette).join('')}</div>
     ${liste.length ? '' : vide('📸', admin ? 'Aucune photo pour le moment : ajoutez votre première réalisation !' : 'Les photos arrivent bientôt.')}`;
@@ -969,7 +975,7 @@ function editerMembre(id) {
       <div><label for="m-tel">Téléphone</label><input id="m-tel" value="${esc(m.telephone || '')}"></div>
     </div>
     <label for="m-mdp">${id ? 'Nouveau mot de passe <span class="muted small">(vide = inchangé)</span>' : 'Mot de passe'}</label>
-    <input id="m-mdp" type="text" autocomplete="new-password" placeholder="${id ? '••••' : 'Ex. : ghanja2026'}">
+    <input id="m-mdp" type="text" autocomplete="new-password" placeholder="${id ? '••••' : 'Ex. : zahra2026'}">
     <label>Spécialités <span class="muted small">(les soins qu'elle fait)</span></label>
     <div class="row">${SPECIALITES().map(x => `<label class="row" style="font-weight:400;margin:0"><input type="checkbox" class="m-spec" value="${esc(x)}" ${m.specialites.includes(x) ? 'checked' : ''}> ${icone(x)} ${esc(x)}</label>`).join('')}</div>
     <label for="e-image">Photo</label>
@@ -1004,7 +1010,7 @@ RENDU.tableau = async () => {
   dessinerMenu();
   const ca = s.ca_soins + s.ca_boutique + s.ca_location + s.ca_ventes_robes;
   $('page').innerHTML = `
-    <h1>Bonjour Safa 🌸</h1>
+    <h1>Bonjour Zahra 🌸</h1>
     <p class="muted">${dateLongue(CAT.aujourdhui)}</p>
     ${cartePush()}
     <div class="stats">
@@ -1509,7 +1515,7 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ouvrir && moi) aller(e.data.ouvrir); });
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitationInstall = e; });
-window.addEventListener('appinstalled', () => { invitationInstall = null; toast('✔ El Ghanja est installée sur ce téléphone'); });
+window.addEventListener('appinstalled', () => { invitationInstall = null; toast('✔ Zahra Abed House est installée sur ce téléphone'); });
 
 const ICONE_PARTAGE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 async function installer() {
@@ -1520,19 +1526,19 @@ async function installer() {
     return;
   }
   const etape = (n, t) => `<li><span class="gi-num">${n}</span><span>${t}</span></li>`;
-  ouvrir('📲 Installer El Ghanja', estIOS ? `
+  ouvrir('📲 Installer Zahra Abed House', estIOS ? `
     <ol class="guide-install">
       ${etape(1, 'Ouvrez ce site dans <b>Safari</b>')}
       ${etape(2, `Touchez <b>Partager</b> ${ICONE_PARTAGE} en bas de l'écran <span class="muted small">(iOS 26 : bouton ⋯ puis Partager)</span>`)}
       ${etape(3, 'Choisissez <b>« Sur l\'écran d\'accueil »</b>, puis <b>Ajouter</b>')}
-      ${etape(4, 'Ouvrez El Ghanja depuis la nouvelle icône 🌸 et activez les notifications')}
+      ${etape(4, 'Ouvrez Zahra Abed House depuis la nouvelle icône 🌸 et activez les notifications')}
     </ol>
     <p class="small muted">Sur iPhone, les notifications arrivent seulement dans l'application ajoutée à l'écran d'accueil (iOS 16.4 ou plus récent).</p>` : `
     <ol class="guide-install">
       ${etape(1, 'Ouvrez ce site dans <b>Chrome</b>')}
       ${etape(2, 'Touchez le menu <b>⋮</b> en haut à droite')}
       ${etape(3, 'Choisissez <b>« Installer l\'application »</b> (ou « Ajouter à l\'écran d\'accueil »)')}
-      ${etape(4, 'Ouvrez El Ghanja depuis la nouvelle icône 🌸 et activez les notifications')}
+      ${etape(4, 'Ouvrez Zahra Abed House depuis la nouvelle icône 🌸 et activez les notifications')}
     </ol>`);
 }
 
@@ -1601,10 +1607,10 @@ function htmlCartePush() {
     <b>🔔 Recevez vos notifications sur l'iPhone</b>
     <span class="small">Installez d'abord l'application sur l'écran d'accueil, puis ouvrez-la depuis l'icône.</span>
     <div class="row"><button class="btn btn-primary btn-sm" onclick="installer()">📲 Comment installer ?</button></div></div>`;
-  if (!mode) return installer ? `<div class="carte-push"><b>📲 El Ghanja sur votre téléphone</b><div class="row">${installer}</div></div>` : '';
+  if (!mode) return installer ? `<div class="carte-push"><b>📲 Zahra Abed House sur votre téléphone</b><div class="row">${installer}</div></div>` : '';
   if (Notification.permission === 'denied') return `<div class="carte-push">
     <b>🔕 Notifications bloquées sur ce téléphone</b>
-    <span class="small">Autorisez-les dans les réglages du téléphone (Notifications → El Ghanja, ou Chrome), puis revenez ici.</span>
+    <span class="small">Autorisez-les dans les réglages du téléphone (Notifications → Zahra Abed House, ou Chrome), puis revenez ici.</span>
     <div class="row">${installer}</div></div>`;
   if (Notification.permission === 'granted' && pushActif) return `<div class="carte-push actif">
     <span>🔔 Notifications activées sur ce téléphone</span>
@@ -1625,7 +1631,7 @@ if (!['localhost', '127.0.0.1'].includes(location.hostname)) document.querySelec
 $('adresse-auth').textContent = '📍 ' + CONTACT.adresse;
 (async () => {
   if (token) {
-    try { await demarrer(token); return; } catch (e) { STOCK.ecrire('ghanja-token', null); token = null; }
+    try { await demarrer(token); return; } catch (e) { STOCK.ecrire('zahra-token', null); token = null; }
   }
   $('auth').classList.remove('hidden');
 })();

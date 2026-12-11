@@ -1,8 +1,8 @@
 {
-  "name": "ghanja-server",
+  "name": "zahra-abed-house-server",
   "version": "1.0.0",
   "private": true,
-  "description": "API El Ghanja – Safa Make-up Artist (Express + PostgreSQL)",
+  "description": "API Zahra Abed House – Bridal Make Up, Beauty & Spa (Express + PostgreSQL)",
   "type": "module",
   "main": "index.js",
   "engines": {

@@ -1,6 +1,6 @@
-// Illustrations des soins de démonstration, aux couleurs d'El Ghanja (rose poudré, mauve taupe, nude).
+// Illustrations des soins de démonstration, aux couleurs de Zahra Abed House (rose poudré, mauve taupe, nude).
 //   node photos-demo/dessiner.mjs   (nécessite « sharp » : npm i -D sharp)
-// Les images .jpg produites sont ajoutées aux soins par seed.js. Safa peut les remplacer par ses vraies photos (« Modifier »).
+// Les images .jpg produites sont ajoutées aux soins par seed.js. Zahra peut les remplacer par ses vraies photos (« Modifier »).
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';

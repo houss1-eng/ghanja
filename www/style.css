@@ -1,4 +1,4 @@
-/* ================= El Ghanja – Safa Make-up Artist =================
+/* ================= Zahra Abed House – Bridal Make Up, Beauty & Spa =================
    Couleurs de la carte de visite : rose poudré, mauve taupe, nude.
    Police : Jost (proche de la Futura de la carte). */
 :root {
@@ -51,7 +51,7 @@ a { color: var(--mauve-fonce); }
 .row.between { justify-content: space-between; }
 .grow { flex: 1; }
 
-/* Titre avec deux traits, comme « —— SAFA MAKE-UP ARTIST —— » */
+/* Titre avec deux traits, comme « —— BRIDAL MAKE UP —— » */
 .signature {
   display: flex; align-items: center; gap: 12px; justify-content: center; color: var(--gris);
   letter-spacing: 3px; text-transform: uppercase; font-size: .8rem; font-weight: 500;

@@ -1,5 +1,5 @@
 /* =========================================================
-   El Ghanja (Safa Make-up Artist, Gabès) – API (Express + PostgreSQL)
+   Zahra Abed House (Bridal Make Up, Beauty & Spa, Gabès) – API (Express + PostgreSQL)
    Espaces : Administration, Clientes.
    Activités : réservations de soins, boutique (vente), location ;
    promotions envoyées aux clientes, carte fidélité (N soins terminés → le suivant remisé).
@@ -76,7 +76,7 @@ async function notifier(userId, type, titre, message = '', qq = q) {
     } catch (e) { console.error('⚠ Notification téléphone :', e.message); }
   }, 1500);
 }
-// À l'administration (Safa) : nouvelle réservation, commande, demande de location ou d'achat
+// À l'administration (Zahra) : nouvelle réservation, commande, demande de location ou d'achat
 async function notifierAdmins(type, titre, message, qq = q) {
   for (const a of await qq("SELECT id FROM users WHERE role = 'admin' AND actif")) await notifier(a.id, type, titre, message, qq);
 }
@@ -151,7 +151,7 @@ app.post('/api/inscription', async (req, res) => {
   verifierCliente(req.body);
   if (String(req.body.password || '').length < 4) throw new Erreur(400, 'Mot de passe : 4 caractères minimum.');
   const u = await creerCliente(req.body, String(req.body.password));
-  await notifier(u.id, 'bienvenue', '💖 Bienvenue chez El Ghanja !',
+  await notifier(u.id, 'bienvenue', '💖 Bienvenue chez Zahra Abed House !',
     'Réservez vos soins en ligne. Votre carte fidélité commence aujourd’hui.');
   res.status(201).json({ token: jeton(u) });
 });
@@ -342,7 +342,7 @@ function verifierMembre(b, nouveau) {
   if ((nouveau || b.password) && String(b.password || '').length < 4) throw new Erreur(400, 'Mot de passe : 4 caractères minimum.');
   if (!Array.isArray(b.specialites)) throw new Erreur(400, 'Spécialités invalides.');
 }
-// Nouvelle employée : Safa lui donne son email et son mot de passe
+// Nouvelle employée : Zahra lui donne son email et son mot de passe
 app.post('/api/equipe', auth, admin, async (req, res) => {
   verifierMembre(req.body, true);
   const b = req.body;
@@ -357,7 +357,7 @@ app.post('/api/equipe', auth, admin, async (req, res) => {
     throw e;
   }
 });
-// Modifier un membre (ou Safa elle-même) ; mot de passe changé seulement s'il est rempli
+// Modifier un membre (ou Zahra elle-même) ; mot de passe changé seulement s'il est rempli
 app.put('/api/equipe/:id', auth, admin, async (req, res) => {
   const b = req.body;
   const [m] = await q(`SELECT id, role FROM users WHERE id = $1 AND (role = 'employe' OR id = $2)`, [req.params.id, req.user.id]);
@@ -955,7 +955,7 @@ app.delete('/api/push/abonnement', auth, async (req, res) => {
   res.json({ ok: true });
 });
 app.post('/api/push/test', auth, async (req, res) => {
-  const n = await push.pousser([req.user.id], { titre: 'El Ghanja 🌸', texte: '✅ Les notifications arrivent bien sur ce téléphone.', type: 'test' });
+  const n = await push.pousser([req.user.id], { titre: 'Zahra Abed House 🌸', texte: '✅ Les notifications arrivent bien sur ce téléphone.', type: 'test' });
   if (!n) throw new Erreur(400, 'Aucun téléphone abonné pour ce compte : activez d’abord les notifications.');
   res.json({ ok: true, envoyes: n });
 });
@@ -978,5 +978,5 @@ const surveiller = () => surveillerDemandes().catch(e => console.error('⚠ Dema
 surveiller();
 setInterval(surveiller, 60e3);
 const PORT = Number(process.env.PORT) || 3005;
-app.listen(PORT, () => console.log(`✔ El Ghanja : http://localhost:${PORT}`
+app.listen(PORT, () => console.log(`✔ Zahra Abed House : http://localhost:${PORT}`
   + (mail.actif() ? `\n  Emails des promotions : ${process.env.SMTP_HOST}:${process.env.SMTP_PORT}` : '')));
